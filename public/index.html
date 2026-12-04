@@ -930,29 +930,26 @@ function toggleSubject() {
   document.getElementById('subjectWrap').style.display =
     document.getElementById('whoSel').value === 'Specific Subject Teacher' ? 'grid' : 'none';
 }
-document.getElementById('meetForm').addEventListener('submit', async function (e) {
+document.getElementById('meetForm').addEventListener('submit', function (e) {
   e.preventDefault();
   var f = this, msg = document.getElementById('meetMsg');
   if (!f.checkValidity()) { f.reportValidity(); return; }
-  var submitButton = f.querySelector('[type="submit"]');
-  submitButton.disabled = true;
-  msg.textContent = 'Sending your meeting request...';
-  try {
-    var response = await fetch('/.netlify/functions/send-meeting-request', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(Object.fromEntries(new FormData(f)))
-    });
-    if (!response.ok) throw new Error('Meeting request could not be sent.');
-    msg.textContent = 'Your meeting request has been sent. We will be in touch soon.';
-    f.reset();
-    toggleSubject();
-  } catch (error) {
-    msg.textContent = 'We could not send your request right now. Please try again later.';
-    console.error('Meeting request submission failed:', error);
-  } finally {
-    submitButton.disabled = false;
-  }
+  var d = new FormData(f);
+  var who = d.get('who') === 'Specific Subject Teacher'
+    ? 'Subject Teacher (' + (d.get('subject') || 'not specified') + ')'
+    : d.get('who');
+  var body = 'Parent/Guardian: ' + d.get('parent') + '\n' +
+    'Student: ' + d.get('student') + '\n' +
+    'Class: ' + d.get('cls') + '\n' +
+    'Meet: ' + who + '\n' +
+    'Preferred date: ' + d.get('date') + '\n' +
+    'Preferred time: ' + d.get('time') + '\n' +
+    'Phone: ' + d.get('phone') + '\n' +
+    'Reason: ' + (d.get('reason') || '-');
+  var subject = 'Parent Teacher Meeting Request - ' + d.get('student');
+  msg.textContent = 'Your email app will open with the request. Press send to submit it.';
+  window.location.href = 'mailto:ahmadshaan414@gmail.com?subject=' +
+    encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
 });
 (function () {
   var HI = {
